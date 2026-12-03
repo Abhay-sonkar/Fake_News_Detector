@@ -1,6 +1,6 @@
 # Fake News Detection with Classical Machine Learning (WELFake)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Abhay-sonkar/fake-news-detection/blob/main/Abhay_Fake_news_detection_12412051.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Abhay-sonkar/Fake_News_Detector/blob/main/Fake_news_detection_onlyMLclassic.ipynb)
 
 A TF-IDF + Logistic Regression classifier that labels news articles as real or fake from their wording and style.
 
@@ -25,6 +25,14 @@ Confusion matrix (rows = actual, columns = predicted):
 | **Actual real** | 4,985 | 234 |
 | **Actual fake** | 186 | 4,147 |
 
+Train versus validation versus test (tuned model):
+
+| Split | Accuracy | Fake F1 | ROC AUC |
+|---|---|---|---|
+| Training | 0.9897 | 0.9887 | 0.9993 |
+| Validation | 0.9563 | 0.9523 | 0.9914 |
+| Test | 0.9560 | 0.9518 | 0.9915 |
+
 **Read the limitations below before trusting these numbers.**
 
 ## Pipeline
@@ -36,7 +44,7 @@ Confusion matrix (rows = actual, columns = predicted):
 | 3. Clean | Removed source markers (Reuters dateline, URLs, @handles, photo-credit tags, publisher names). Dropped empty rows, rows whose duplicates carry conflicting labels, and exact duplicates: 72,134 -> 63,676 articles |
 | 4. Split | Stratified 70 / 15 / 15: 44,573 train, 9,551 validation, 9,552 test |
 | 5. Compare | Five models on the validation set (table below) |
-| 6. Tune | Regularisation strength `C` of Logistic Regression, 5-fold cross-validation on the training set. Best `C` = 5.0, CV F1 = 0.9500 |
+| 6. Tune | Regularisation strength `C` of Logistic Regression, 5-fold cross-validation on the training set. Best `C` = 5.0, CV F1 = 0.9501 |
 | 7. Evaluate | Test-set report, ROC curve, top coefficients, stress diagnostics |
 | 8. Save | One pipeline (cleaner -> TF-IDF -> classifier) saved with `joblib` |
 
@@ -46,10 +54,10 @@ TF-IDF settings: English stop words, 1-2 grams, `min_df=5`, `max_df=0.8`, 50,000
 
 | Model | Accuracy | Precision (fake) | Recall (fake) | F1 (fake) |
 |---|---|---|---|---|
-| Linear SVM | 0.9577 | 0.9482 | 0.9592 | 0.9536 |
-| Passive Aggressive | 0.9526 | 0.9487 | 0.9467 | 0.9477 |
-| Logistic Regression | 0.9463 | 0.9323 | 0.9506 | 0.9414 |
-| Multinomial Naive Bayes | 0.8872 | 0.8615 | 0.8955 | 0.8781 |
+| Linear SVM | 0.9576 | 0.9480 | 0.9592 | 0.9535 |
+| Passive Aggressive | 0.9529 | 0.9491 | 0.9469 | 0.9480 |
+| Logistic Regression | 0.9467 | 0.9318 | 0.9522 | 0.9419 |
+| Multinomial Naive Bayes | 0.8878 | 0.8616 | 0.8966 | 0.8788 |
 | Dummy (most frequent) | 0.5463 | 0.0000 | 0.0000 | 0.0000 |
 
 Logistic Regression was chosen as the final model because it gives probabilities and readable coefficients. At default settings Linear SVM scored about 1.2 F1 points higher on validation.
@@ -72,10 +80,11 @@ Logistic Regression was chosen as the final model because it gives probabilities
 4. **Cleaning is not airtight.** Terms such as "https" and "pic twitter" still appear among the top features.
 5. **Demo samples are hand-written** in the style the model learned. They illustrate the interface and are not evidence of accuracy.
 6. **Tuning range.** The best `C` (5.0) was the largest value searched; larger values were not tried.
+7. **Moderate overfitting.** Training F1 is 0.9887 against 0.9523 on validation. Validation and test agree (0.9523 and 0.9518), so this is the model memorising training details, not a data leak. A weakly regularised model (`C` = 5.0, the edge of the search) should be tuned over a wider range.
 
 ## Run it
 
-1. Open `Abhay_Fake_news_detection_12412051.ipynb` in Google Colab (badge above).
+1. Open `Fake_news_detection_onlyMLclassic.ipynb` in Google Colab (badge above).
 2. Run all cells. The notebook mounts Google Drive, downloads WELFake on the first run and caches it in `MyDrive/fake-news-project-final`.
 3. Cell 11 saves the trained pipeline to `models/fake_news_logreg_final.joblib` in that folder. The data and model files are not stored in this repository.
 
